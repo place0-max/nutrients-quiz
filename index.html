@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>영양소 퀴즈 챔피언</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mint-bg: #EAF6E7;
+    --mint-bg-2: #DCF0DA;
+    --coral: #FF6F59;
+    --coral-dark: #E85A45;
+    --mustard: #FFC53D;
+    --teal: #0F5257;
+    --teal-dark: #0A3A3E;
+    --grape: #8C6CFF;
+    --white: #FFFFFF;
+    --card-shadow: 0 6px 0 rgba(15,82,87,0.15);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Noto Sans KR', sans-serif;
+    background: radial-gradient(circle at 20% 10%, var(--mint-bg-2), var(--mint-bg) 60%);
+    color: var(--teal-dark);
+    min-height:100vh;
+    padding: 20px;
+    display:flex;
+    justify-content:center;
+  }
+  .app{ width:100%; max-width:560px; }
+  h1,h2,h3{ font-family:'Jua', sans-serif; margin:0; }
+  .screen{ display:none; animation: pop 0.35s ease; }
+  .screen.active{ display:block; }
+  @keyframes pop{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  .top-title{ text-align:center; color: var(--teal-dark); font-size: clamp(24px, 6vw, 32px); margin-bottom: 6px; letter-spacing: 1px; }
+  .sub-title{ text-align:center; font-size: 14px; color: var(--teal); opacity:0.75; margin-bottom: 18px; }
+  .plate-wrap{ display:flex; flex-direction:column; align-items:center; margin-bottom: 18px; }
+  .plate-svg{ width: 160px; height:160px; }
+  .plate-caption{ font-size:13px; color: var(--teal); margin-top:6px; font-weight:700; }
+
+  .card{ background: var(--white); border-radius: 22px; padding: 22px; box-shadow: var(--card-shadow); margin-bottom: 16px; }
+  input[type=text]{
+    width:100%; padding: 14px 16px; border-radius: 14px; border: 3px solid var(--mint-bg-2);
+    font-size: 17px; font-family:'Noto Sans KR', sans-serif; outline:none; background: #F8FFF6;
+  }
+  input[type=text]:focus{ border-color: var(--coral); }
+
+  button{ font-family:'Noto Sans KR', sans-serif; cursor:pointer; border:none; }
+  .btn-primary{
+    width:100%; margin-top: 14px; padding: 16px; border-radius: 16px; background: var(--coral);
+    color:white; font-size: 18px; font-weight:700; box-shadow: 0 5px 0 var(--coral-dark); transition: transform 0.08s;
+  }
+  .btn-primary:active{ transform: translateY(3px); box-shadow: 0 2px 0 var(--coral-dark); }
+  .btn-primary:disabled{ opacity:0.4; }
+  .btn-secondary{
+    width:100%; margin-top:10px; padding: 12px; border-radius: 14px; background: transparent;
+    color: var(--teal); font-weight:700; font-size: 14px; border: 2px solid var(--mint-bg-2);
+  }
+
+  .quiz-meta{ display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px; }
+  .progress-pill{ background: var(--teal); color:white; font-size:13px; font-weight:700; padding: 6px 14px; border-radius: 20px; }
+  .category-tag{ display:inline-block; font-size: 12px; font-weight:700; padding: 5px 12px; border-radius: 20px; color:white; margin-bottom: 10px; }
+  .qtext{ font-size: clamp(18px, 4.6vw, 21px); font-weight:700; line-height:1.45; margin-bottom: 18px; color: var(--teal-dark); }
+
+  .ox-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .ox-btn{ padding: 30px 0; border-radius: 18px; font-family:'Jua', sans-serif; font-size: 40px; color:white; box-shadow: 0 5px 0 rgba(0,0,0,0.15); transition: transform 0.08s; }
+  .ox-btn:active{ transform: translateY(3px); }
+  .ox-o{ background: #38B27A; }
+  .ox-x{ background: #FF6F59; }
+
+  .mc-grid{ display:flex; flex-direction:column; gap: 12px; }
+  .mc-btn{
+    text-align:left; padding: 16px 18px; border-radius: 14px; background: #F8FFF6; border: 3px solid var(--mint-bg-2);
+    font-size: 16px; font-weight:500; color: var(--teal-dark); transition: all 0.12s;
+  }
+  .mc-btn:active{ transform: scale(0.98); }
+  .mc-letter{
+    display:inline-flex; align-items:center; justify-content:center; width: 26px; height:26px; border-radius: 50%;
+    background: var(--teal); color:white; font-size:13px; font-weight:700; margin-right: 10px;
+  }
+
+  .feedback{ margin-top: 16px; padding: 16px; border-radius: 14px; font-size: 14.5px; line-height:1.5; display:none; }
+  .feedback.correct{ background: #E4F7ED; border: 2px solid #38B27A; color:#1D6E4A; }
+  .feedback.wrong{ background: #FFEDE9; border: 2px solid var(--coral); color:#B8402F; }
+  .feedback b{ display:block; font-family:'Jua', sans-serif; font-size: 17px; margin-bottom:4px; }
+
+  .correct-flash{ outline: 4px solid #38B27A !important; }
+  .wrong-flash{ outline: 4px solid var(--coral) !important; }
+
+  .result-grid{ display:flex; justify-content:space-around; margin: 14px 0 6px; }
+  .result-num{ font-family:'Jua'; font-size:32px; color:var(--coral-dark); }
+  .result-label{ font-size:12px; color:var(--teal); }
+
+  .share-box{
+    margin-top: 16px; background:#F8FFF6; border: 2px dashed var(--mint-bg-2); border-radius: 14px;
+    padding: 14px; font-size: 13px; color: var(--teal-dark); line-height:1.6; text-align:left;
+  }
+
+  .toast{
+    position:fixed; bottom: 24px; left:50%; transform: translateX(-50%);
+    background: var(--teal-dark); color:white; padding: 12px 20px; border-radius: 14px;
+    font-size: 14px; max-width: 88%; text-align:center; box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    z-index: 1000; opacity:0; transition: opacity 0.3s; pointer-events:none;
+  }
+  .toast.show{ opacity:1; }
+
+  .footer-note{ text-align:center; font-size:12px; color: var(--teal); opacity:0.55; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== JOIN SCREEN ===================== -->
+  <div class="screen active" id="screen-join">
+    <div class="plate-wrap">
+      <svg class="plate-svg" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#DCF0DA" stroke-width="6"/>
+        <circle cx="50" cy="50" r="30" fill="#F3FBEF"/>
+        <text x="50" y="58" text-anchor="middle" font-size="26">🍽️</text>
+      </svg>
+    </div>
+    <h1 class="top-title">영양소 퀴즈 챔피언</h1>
+    <p class="sub-title">이름을 입력하고 나만의 속도로 도전해봐요!</p>
+    <div class="card">
+      <h3 style="margin-bottom:10px; color:var(--teal-dark);">이름(또는 닉네임)을 입력하세요</h3>
+      <input type="text" id="nameInput" placeholder="예: 김영양" maxlength="10">
+      <button class="btn-primary" id="startBtn">퀴즈 시작하기 🚀</button>
+    </div>
+    <p class="footer-note">문제는 총 15문항 (OX 5 · 4지선다 5 · 단답형 5)</p>
+    <p class="footer-note">다 풀고 나면 내 점수만 화면에 나와요. 결과 화면을 선생님께 보여주세요!</p>
+  </div>
+
+  <!-- ===================== QUIZ SCREEN ===================== -->
+  <div class="screen" id="screen-quiz">
+    <div class="plate-wrap">
+      <svg class="plate-svg" id="plateSvg" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#DCF0DA" stroke-width="6"/>
+        <circle cx="50" cy="50" r="30" fill="#F3FBEF"/>
+        <g id="plateWedges"></g>
+      </svg>
+      <div class="plate-caption" id="plateCaption">정답을 맞히면 접시가 채워져요!</div>
+    </div>
+
+    <div class="quiz-meta">
+      <span class="progress-pill" id="progressPill">1 / 15</span>
+      <span class="progress-pill" id="scorePill" style="background:var(--coral);">0점</span>
+    </div>
+
+    <div class="card">
+      <span class="category-tag" id="catTag">탄수화물</span>
+      <div class="qtext" id="qText">문제 내용</div>
+
+      <div id="oxArea" class="ox-grid" style="display:none;">
+        <button class="ox-btn ox-o" data-choice="O">O</button>
+        <button class="ox-btn ox-x" data-choice="X">X</button>
+      </div>
+
+      <div id="mcArea" class="mc-grid" style="display:none;"></div>
+
+      <div id="shortArea" style="display:none;">
+        <input type="text" id="shortInput" placeholder="답을 입력하세요">
+        <button class="btn-primary" id="submitShortBtn">제출하기</button>
+      </div>
+
+      <div class="feedback" id="feedbackBox">
+        <b id="feedbackTitle">정답!</b>
+        <span id="feedbackText"></span>
+      </div>
+
+      <button class="btn-primary" id="nextBtn" style="display:none;">다음 문제 ➜</button>
+    </div>
+  </div>
+
+  <!-- ===================== RESULT SCREEN ===================== -->
+  <div class="screen" id="screen-result">
+    <div class="plate-wrap">
+      <svg class="plate-svg" id="resultPlateSvg" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#FFC53D" stroke-width="6"/>
+        <text x="50" y="60" text-anchor="middle" font-size="30">🎉</text>
+      </svg>
+    </div>
+    <h1 class="top-title">퀴즈 완료!</h1>
+    <div class="card" style="text-align:center;">
+      <h2 id="resultName" style="color:var(--teal-dark);">이름</h2>
+      <p style="font-size:15px; color:var(--teal); margin:6px 0 4px;">수고했어요! 이 화면을 선생님께 보여주세요.</p>
+      <div class="result-grid">
+        <div>
+          <div class="result-num" id="resultCorrect">0/15</div>
+          <div class="result-label">맞은 문제</div>
+        </div>
+        <div>
+          <div class="result-num" id="resultScore" style="color:var(--teal-dark);">0점</div>
+          <div class="result-label">최종 점수</div>
+        </div>
+        <div>
+          <div class="result-num" id="resultTime" style="color:var(--grape);">0초</div>
+          <div class="result-label">걸린 시간</div>
+        </div>
+      </div>
+
+      <div class="share-box" id="shareBox"></div>
+
+      <button class="btn-primary" id="shareBtn">결과 공유하기 📤</button>
+      <button class="btn-secondary" id="retryBtn">다시 도전하기</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA ================= */
+const CATEGORY_COLORS = {
+  '탄수화물':'#FFC53D', '단백질':'#FF6F59', '지방':'#8C6CFF',
+  '비타민':'#38B27A', '무기질':'#4FA7D9', '물':'#3AB0C7'
+};
+
+const QUESTIONS = [
+  {type:'ox', category:'탄수화물', q:'탄수화물은 1g당 4kcal의 에너지를 낸다.', answer:'O',
+    explain:'탄수화물은 1g당 4kcal의 에너지를 내고, 포도당으로 분해되어 소화·흡수돼요.'},
+  {type:'mc', category:'탄수화물', q:'우리 몸에서 뇌와 신경세포가 에너지원으로 사용하는 영양소는 무엇일까요?',
+    options:['단백질','지방','포도당','무기질'], answer:2,
+    explain:'뇌와 신경세포는 포도당만 에너지원으로 사용해요!'},
+  {type:'short', category:'탄수화물', q:'먹고 남은 포도당이 저장되어 비만의 원인이 되는 것은 무엇일까요?',
+    accept:['체지방','지방'],
+    explain:'남은 포도당은 체지방으로 저장되어 비만의 원인이 될 수 있어요.'},
+  {type:'ox', category:'단백질', q:'단백질은 1g당 9kcal의 에너지를 낸다.', answer:'X',
+    explain:'단백질은 1g당 4kcal의 에너지를 내요. 1g당 9kcal을 내는 건 지방이에요!'},
+  {type:'mc', category:'단백질', q:'다음 중 식물성 단백질 식품이 아닌 것은?',
+    options:['두부','콩','두유','달걀'], answer:3,
+    explain:'달걀은 동물성 단백질 식품이에요. 식물성 단백질 식품은 콩, 두부, 두유 등이 있어요.'},
+  {type:'short', category:'단백질', q:'몸속에서 합성되지 않아 반드시 음식으로 섭취해야 하는 아미노산을 무엇이라고 할까요?',
+    accept:['필수아미노산'],
+    explain:'필수아미노산은 몸에서 합성되지 않아 반드시 식품으로 섭취해야 해요. 동물성 식품에 많이 들어있어요.'},
+  {type:'ox', category:'지방', q:'지방은 1g당 9kcal의 에너지를 내며, 세 영양소 중 열량이 가장 높다.', answer:'O',
+    explain:'지방은 1g당 9kcal로 탄수화물·단백질보다 열량이 훨씬 높아요.'},
+  {type:'mc', category:'지방', q:'다음 중 불포화지방산이 풍부한 식품은 무엇일까요?',
+    options:['버터','돼지비계','식용유','올리브유'], answer:3,
+    explain:'불포화지방산은 참기름, 들기름, 올리브유, 견과류, 등푸른 생선 등에 많이 들어있어요.'},
+  {type:'short', category:'지방', q:'지용성 비타민의 흡수와 운반을 돕는 영양소는 무엇일까요?',
+    accept:['지방'],
+    explain:'지방은 필수 지방산을 통해 지용성 비타민의 흡수와 운반을 도와요.'},
+  {type:'ox', category:'비타민', q:'비타민은 지용성 비타민과 수용성 비타민으로 나뉜다.', answer:'O',
+    explain:'비타민은 지용성 비타민과 수용성 비타민으로 나뉘어요.'},
+  {type:'mc', category:'비타민', q:'결핍되면 야맹증이 생길 수 있는 비타민은?',
+    options:['비타민A','비타민D','비타민B1','비타민C'], answer:0,
+    explain:'비타민A가 부족하면 야맹증, 안구건조증, 성장 부진이 나타날 수 있어요.'},
+  {type:'short', category:'비타민', q:'결핍되면 괴혈병이 생기고, 귤·딸기·시금치에 많이 들어있는 비타민은?',
+    accept:['비타민C','비타민 C','비타민씨'],
+    explain:'비타민C가 부족하면 괴혈병, 상처 회복 지연이 나타날 수 있어요.'},
+  {type:'ox', category:'비타민', q:'수용성 비타민은 몸에 저장되기 때문에 결핍증이 서서히 나타난다.', answer:'X',
+    explain:'수용성 비타민은 저장되지 않고 소변으로 배설되어 결핍증이 빠르게 나타나요. 몸에 저장되는 건 지용성 비타민이에요.'},
+  {type:'mc', category:'무기질', q:'골다공증·성장 부진과 관련 있고, 우유·치즈·뼈째 먹는 생선에 많이 들어있는 무기질은?',
+    options:['철','나트륨','칼슘','칼륨'], answer:2,
+    explain:'칼슘이 부족하면 골연화증, 골다공증, 성장 부진이 나타날 수 있어요.'},
+  {type:'short', category:'물', q:'체중의 약 2/3를 차지하며 체온 조절, 영양소 운반, 노폐물 배출 역할을 하는 것은 무엇일까요?',
+    accept:['물'],
+    explain:'물은 체중의 약 2/3를 차지하고, 체온 조절과 영양소 운반, 노폐물 배출을 담당해요.'}
+];
+
+/* ================= STATE ================= */
+let studentName = null;
+let currentIndex = 0;
+let correctCount = 0;
+let startTime = 0;
+let answeredThisQuestion = false;
+
+/* ================= HELPERS ================= */
+function normalize(str){ return (str||'').replace(/\s+/g,'').trim(); }
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showToast(msg, duration=3000){
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._hideTimer);
+  toast._hideTimer = setTimeout(()=> toast.classList.remove('show'), duration);
+}
+
+/* ================= PLATE (signature element) ================= */
+function resetPlate(){
+  document.getElementById('plateWedges').innerHTML = '';
+  document.getElementById('plateCaption').textContent = '정답을 맞히면 접시가 채워져요!';
+}
+function addPlateWedge(index, color){
+  const total = QUESTIONS.length;
+  const anglePer = 360/total;
+  const startAngle = index*anglePer - 90;
+  const endAngle = startAngle + anglePer - 4;
+  const r = 30, cx=50, cy=50;
+  function pt(ang){
+    const rad = ang*Math.PI/180;
+    return [cx + r*Math.cos(rad), cy + r*Math.sin(rad)];
+  }
+  const [x1,y1] = pt(startAngle);
+  const [x2,y2] = pt(endAngle);
+  const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d', `M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 0 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z`);
+  path.setAttribute('fill', color);
+  path.setAttribute('opacity','0');
+  document.getElementById('plateWedges').appendChild(path);
+  requestAnimationFrame(()=>{ path.style.transition='opacity 0.4s'; path.setAttribute('opacity','0.9'); });
+}
+
+/* ================= QUIZ FLOW ================= */
+function startQuiz(){
+  const raw = document.getElementById('nameInput').value.trim();
+  studentName = raw || '익명학생';
+  currentIndex = 0;
+  correctCount = 0;
+  startTime = Date.now();
+  resetPlate();
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answeredThisQuestion = false;
+  const q = QUESTIONS[currentIndex];
+  document.getElementById('progressPill').textContent = `${currentIndex+1} / ${QUESTIONS.length}`;
+  document.getElementById('scorePill').textContent = `${correctCount*100}점`;
+  const catTag = document.getElementById('catTag');
+  catTag.textContent = q.category;
+  catTag.style.background = CATEGORY_COLORS[q.category] || '#0F5257';
+  document.getElementById('qText').textContent = q.q;
+
+  document.getElementById('oxArea').style.display = 'none';
+  document.getElementById('mcArea').style.display = 'none';
+  document.getElementById('shortArea').style.display = 'none';
+  document.getElementById('feedbackBox').style.display = 'none';
+  document.getElementById('feedbackBox').className = 'feedback';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.querySelectorAll('.ox-btn, .mc-btn').forEach(b=>{ b.disabled=false; b.classList.remove('correct-flash','wrong-flash'); });
+
+  if(q.type === 'ox'){
+    document.getElementById('oxArea').style.display = 'grid';
+  } else if(q.type === 'mc'){
+    const mcArea = document.getElementById('mcArea');
+    mcArea.innerHTML = '';
+    q.options.forEach((opt, i)=>{
+      const btn = document.createElement('button');
+      btn.className = 'mc-btn';
+      btn.innerHTML = `<span class="mc-letter">${'①②③④'[i]}</span>${opt}`;
+      btn.onclick = ()=> handleAnswer(i, btn);
+      mcArea.appendChild(btn);
+    });
+    mcArea.style.display = 'flex';
+  } else if(q.type === 'short'){
+    const shortInputEl = document.getElementById('shortInput');
+    const submitShortBtnEl = document.getElementById('submitShortBtn');
+    shortInputEl.value = '';
+    shortInputEl.disabled = false;
+    submitShortBtnEl.disabled = false;
+    document.getElementById('shortArea').style.display = 'block';
+    setTimeout(()=> shortInputEl.focus(), 50);
+  }
+}
+
+function handleAnswer(userAnswer, btnEl){
+  if(answeredThisQuestion) return;
+  answeredThisQuestion = true;
+  const q = QUESTIONS[currentIndex];
+  let isCorrect = false;
+
+  if(q.type === 'ox'){
+    isCorrect = (userAnswer === q.answer);
+    document.querySelectorAll('.ox-btn').forEach(b=>{
+      b.disabled = true;
+      if(b.dataset.choice === q.answer) b.classList.add('correct-flash');
+      else if(b.dataset.choice === userAnswer && !isCorrect) b.classList.add('wrong-flash');
+    });
+  } else if(q.type === 'mc'){
+    isCorrect = (userAnswer === q.answer);
+    document.querySelectorAll('.mc-btn').forEach((b,i)=>{
+      b.disabled = true;
+      if(i === q.answer) b.classList.add('correct-flash');
+      else if(i === userAnswer && !isCorrect) b.classList.add('wrong-flash');
+    });
+  }
+  finalizeAnswer(isCorrect, q);
+}
+
+function handleShortSubmit(){
+  if(answeredThisQuestion) return;
+  answeredThisQuestion = true;
+  const q = QUESTIONS[currentIndex];
+  const userVal = normalize(document.getElementById('shortInput').value);
+  const isCorrect = q.accept.some(a => normalize(a) === userVal);
+  document.getElementById('shortInput').disabled = true;
+  document.getElementById('submitShortBtn').disabled = true;
+  finalizeAnswer(isCorrect, q);
+}
+
+function finalizeAnswer(isCorrect, q){
+  if(isCorrect){
+    correctCount++;
+    addPlateWedge(currentIndex, CATEGORY_COLORS[q.category] || '#38B27A');
+    document.getElementById('plateCaption').textContent = `${correctCount}개 정답! 접시가 채워지고 있어요 🍽️`;
+  }
+  document.getElementById('scorePill').textContent = `${correctCount*100}점`;
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
+  document.getElementById('feedbackTitle').textContent = isCorrect ? '정답이에요! 👍' : '아쉬워요!';
+  document.getElementById('feedbackText').textContent = q.explain;
+  fb.style.display = 'block';
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'block';
+  nextBtn.textContent = (currentIndex === QUESTIONS.length-1) ? '결과 확인하기 🎉' : '다음 문제 ➜';
+}
+
+function goNext(){
+  if(currentIndex === QUESTIONS.length - 1){
+    finishQuiz();
+  } else {
+    currentIndex++;
+    renderQuestion();
+  }
+}
+
+function finishQuiz(){
+  const elapsedMs = Date.now() - startTime;
+  const elapsedSec = Math.round(elapsedMs/1000);
+  const score = correctCount * 100;
+
+  document.getElementById('resultName').textContent = studentName + ' 님';
+  document.getElementById('resultCorrect').textContent = `${correctCount}/${QUESTIONS.length}`;
+  document.getElementById('resultScore').textContent = `${score}점`;
+  document.getElementById('resultTime').textContent = `${elapsedSec}초`;
+
+  const shareText = `[영양소 퀴즈 결과]\n이름: ${studentName}\n정답: ${correctCount}/${QUESTIONS.length}\n점수: ${score}점\n걸린 시간: ${elapsedSec}초`;
+  document.getElementById('shareBox').textContent = shareText;
+  document.getElementById('shareBox').dataset.shareText = shareText;
+
+  showScreen('screen-result');
+}
+
+/* ================= SHARE RESULT ================= */
+async function shareResult(){
+  const text = document.getElementById('shareBox').dataset.shareText || '';
+  if(navigator.share){
+    try{
+      await navigator.share({ title: '영양소 퀴즈 결과', text: text });
+      return;
+    }catch(e){ /* 사용자가 취소한 경우 등 - 아래 복사로 대체 */ }
+  }
+  try{
+    await navigator.clipboard.writeText(text);
+    showToast('결과가 복사되었어요! 메시지 앱에 붙여넣어 선생님께 보내주세요.');
+  }catch(e){
+    showToast('이 화면을 캡처해서 선생님께 보여주세요.');
+  }
+}
+
+/* ================= EVENTS ================= */
+document.getElementById('startBtn').onclick = startQuiz;
+document.getElementById('nameInput').addEventListener('keydown', e=>{ if(e.key==='Enter') startQuiz(); });
+document.getElementById('nextBtn').onclick = goNext;
+document.getElementById('submitShortBtn').onclick = handleShortSubmit;
+document.getElementById('shortInput').addEventListener('keydown', e=>{ if(e.key==='Enter') handleShortSubmit(); });
+document.getElementById('shareBtn').onclick = shareResult;
+document.getElementById('retryBtn').onclick = ()=>{ showScreen('screen-join'); document.getElementById('nameInput').value=''; };
+
+document.querySelectorAll('.ox-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=> handleAnswer(btn.dataset.choice, btn));
+});
+</script>
+</body>
+</html>
